@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol 2026 - Secure Countdown</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;500;700&display=swap');
+
+        :root {
+            --neon-green: #00ff41;
+            --cyber-blue: #00f2ff;
+            --alert-red: #ff003c;
+            --bg-dark: #0a0a0b;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--neon-green);
+            font-family: 'Fira Code', monospace;
+            overflow: hidden;
+            margin: 0;
+            height: 100vh;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        .glitch {
+            position: relative;
+            animation: glitch 1s linear infinite;
+        }
+
+        @keyframes glitch {
+            2%, 64% { transform: translate(2px, 0) skew(0deg); }
+            4%, 60% { transform: translate(-2px, 0) skew(0deg); }
+            62% { transform: translate(0, 0) skew(5deg); }
+        }
+
+        .glitch:before, .glitch:after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+        }
+
+        .glitch:before {
+            animation: glitchTop 1s linear infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+            -webkit-clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+        }
+
+        @keyframes glitchTop {
+            2%, 64% { transform: translate(2px, -2px); }
+            4%, 60% { transform: translate(-2px, 2px); }
+            62% { transform: translate(13px, -1px) skew(-13deg); }
+        }
+
+        .cyber-border {
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            position: relative;
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .cyber-border::before {
+            content: "";
+            position: absolute;
+            top: -2px; left: -2px;
+            width: 20px; height: 20px;
+            border-top: 3px solid var(--cyber-blue);
+            border-left: 3px solid var(--cyber-blue);
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            animation: scanning 4s linear infinite;
+        }
+
+        @keyframes scanning {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .digit-box {
+            min-width: 120px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: var(--neon-green);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 8px var(--neon-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        #message-box {
+            font-size: 0.8rem;
+            color: var(--cyber-blue);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <canvas id="matrix" class="matrix-bg"></canvas>
+    <div class="scanline"></div>
+
+    <main class="max-w-4xl w-full p-8 z-20">
+        <header class="mb-12 text-center">
+            <div class="inline-block px-4 py-1 mb-4 border border-green-500/30 text-xs tracking-widest uppercase">
+                <span class="status-dot"></span> System Status: Monitoring Epoch 2026
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold glitch uppercase tracking-tighter" data-text="">
+                 INITIALISATION DE 2026
+            </h1>
+            <h1 class="text-4xl md:text-6xl font-bold glitch uppercase tracking-tighter" data-text="">
+                HELIONUX
+            </h1>
+            
+            <p class="mt-4 text-green-700">Protocol: ANNEE_TRANSITION | Auth: HELIONUX</p>
+        </header>
+
+        <div class="cyber-border p-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="digit-box">
+                <div id="days" class="text-4xl md:text-5xl font-bold text-white">00</div>
+                <div class="text-xs uppercase mt-2 text-cyan-400">Jours</div>
+            </div>
+            <div class="digit-box">
+                <div id="hours" class="text-4xl md:text-5xl font-bold text-white">00</div>
+                <div class="text-xs uppercase mt-2 text-cyan-400">Heures</div>
+            </div>
+            <div class="digit-box">
+                <div id="minutes" class="text-4xl md:text-5xl font-bold text-white">00</div>
+                <div class="text-xs uppercase mt-2 text-cyan-400">Minutes</div>
+            </div>
+            <div class="digit-box">
+                <div id="seconds" class="text-4xl md:text-5xl font-bold text-white">00</div>
+                <div class="text-xs uppercase mt-2 text-cyan-400">Secondes</div>
+            </div>
+        </div>
+
+        <footer class="mt-12">
+            <div class="cyber-border bg-black/50 p-4 font-mono">
+                <div id="terminal-content">
+                    <p class="mb-1 text-green-500">> [INFO] Scan de l'intégrité temporelle en cours...</p>
+                    <p class="mb-1 text-green-500">> [INFO] Chiffrement de la nouvelle année : AES-256-GCM</p>
+                    <p class="mb-1 text-cyan-500" id="log-line">> [WAIT] En attente de la séquence de boot 2026...</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Matrix Background Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(10, 10, 11, 0.1)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#00ff41";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        // Countdown Logic
+        const targetDate = new Date("January 1, 2026 00:00:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = d.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = h.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = m.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = s.toString().padStart(2, '0');
+
+            if (distance < 0) {
+                clearInterval(timerInterval);
+                document.querySelector('h1').innerText = "SYSTEM REBOOTED: 2026";
+                document.querySelector('h1').dataset.text = "SYSTEM REBOOTED: 2026";
+                document.getElementById("log-line").innerText = "> [SUCCESS] Payload 2026 déployé. Bonne Année !";
+                document.getElementById("log-line").style.color = "#00ff41";
+            }
+        }
+
+        // Fake Terminal Logs
+        const logs = [
+            "> [INFO] Vérification des signatures numériques...",
+            "> [INFO] Bypass du firewall temporel...",
+            "> [INFO] Injection du code source 'Happiness'...",
+            "> [INFO] Nettoyage des logs 2025...",
+            "> [INFO] Synchronisation avec le serveur NTP central...",
+            "> [INFO] Détection d'entropie positive..."
+        ];
+
+        function rotateLogs() {
+            const logElement = document.getElementById("log-line");
+            if (new Date().getTime() < targetDate) {
+                const randomLog = logs[Math.floor(Math.random() * logs.length)];
+                logElement.innerText = randomLog;
+            }
+        }
+
+        const timerInterval = setInterval(updateCountdown, 1000);
+        setInterval(drawMatrix, 50);
+        setInterval(rotateLogs, 4000);
+
+        updateCountdown();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
